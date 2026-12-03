@@ -1,0 +1,776 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3ec">
+<title>主队各位置英雄池及全局思路 · 解说杯战术手册</title>
+<meta name="description" content="五个位置的选人与对线、转线思路，全队局内分工，以及针对四支队伍的 BAN / PICK 关键英雄。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111c2e'/%3E%3Ctext x='16' y='23' font-size='17' text-anchor='middle' fill='%23c9a961' font-family='serif'%3E%E8%A7%A3%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="解说杯 · 队内战术手册">
+<meta property="og:title" content="主队各位置英雄池及全局思路">
+<meta property="og:description" content="五个位置的选人与对线、转线思路，全队局内分工，以及针对四支队伍的 BAN / PICK 关键英雄。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="主队各位置英雄池及全局思路">
+<meta name="twitter:description" content="五个位置的选人与对线、转线思路，全队局内分工，以及针对四支队伍的 BAN / PICK 关键英雄。">
+<meta name="format-detection" content="telephone=no">
+<style>
+:root{
+  --paper:#f6f3ec;
+  --paper-2:#efeade;
+  --card:#fffdf9;
+  --ink:#1a1c1f;
+  --ink-2:#3f454d;
+  --muted:#7c776d;
+  --line:#e4ddcf;
+  --line-2:#dcd3c0;
+  --gold:#9c7a37;
+  --gold-2:#c9a961;
+  --gold-bg:#f3ead5;
+  --navy:#152232;
+  --ban:#9b3a32;
+  --ban-bg:#f8e9e6;
+  --ban-line:#ecd1cb;
+  --pick:#2b6a53;
+  --pick-bg:#e7f1ea;
+  --pick-line:#cee2d6;
+  --shadow:0 1px 2px rgba(40,32,16,.04), 0 10px 28px -16px rgba(40,32,16,.30);
+  --fs:17px;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  --paper:#0f1114;
+  --paper-2:#191c21;
+  --card:#15181d;
+  --ink:#eae7e0;
+  --ink-2:#c1bdb4;
+  --muted:#8b877f;
+  --line:#252930;
+  --line-2:#30353d;
+  --gold:#c9a961;
+  --gold-2:#ddc188;
+  --gold-bg:#1d1a13;
+  --navy:#eae7e0;
+  --ban:#e29086;
+  --ban-bg:#231918;
+  --ban-line:#3a2725;
+  --pick:#84c8a9;
+  --pick-bg:#131f1a;
+  --pick-line:#22382e;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px -16px rgba(0,0,0,.7);
+  --shadow-md:none;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:var(--fs);line-height:1.9;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:"palt" 1;
+}
+a{color:inherit}
+::selection{background:var(--gold-2);color:#fff}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:fixed;inset:0 0 auto;height:54px;z-index:60;
+  background:color-mix(in srgb, var(--paper) 84%, transparent);
+  backdrop-filter:saturate(1.3) blur(14px);
+  border-bottom:1px solid transparent;transition:border-color .25s ease, background .25s ease;
+}
+.topbar.scrolled{border-bottom-color:var(--line)}
+.progress{position:absolute;top:0;left:0;right:0;height:2px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-2),var(--gold))}
+.bar-inner{
+  max-width:1120px;height:100%;margin:0 auto;padding:0 28px;
+  display:flex;align-items:center;gap:16px;
+}
+.tb-title{
+  font-family:var(--serif);font-size:13.5px;letter-spacing:.04em;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translateY(4px);transition:.3s ease;
+}
+.topbar.scrolled .tb-title{opacity:1;transform:none}
+.tb-actions{margin-left:auto;display:flex;gap:6px}
+.tb-actions button{
+  appearance:none;border:1px solid var(--line-2);background:transparent;color:var(--muted);
+  height:30px;min-width:32px;padding:0 9px;border-radius:7px;cursor:pointer;
+  font-family:var(--sans);font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+  transition:.2s ease;
+}
+.tb-actions button:hover{color:var(--gold);border-color:var(--gold-2);background:var(--card)}
+.tb-actions button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:118px 0 66px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:72px 72px;opacity:.45;
+  -webkit-mask-image:radial-gradient(560px 320px at 82% 18%,#000,transparent 72%);
+  mask-image:radial-gradient(560px 320px at 82% 18%,#000,transparent 72%);
+}
+.hero .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 28px}
+.hero-inner{max-width:840px}
+.kicker{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12px;letter-spacing:.22em;font-weight:600;color:var(--gold);text-transform:uppercase;
+}
+.kicker::before{content:"";width:26px;height:1px;background:currentColor;opacity:.55}
+h1{
+  margin:22px 0 0;font-family:var(--serif);font-weight:700;
+  font-size:clamp(30px,4.1vw,50px);line-height:1.32;letter-spacing:.015em;
+  color:var(--ink);
+}
+.brk{display:none}
+@media (max-width:720px){.brk{display:inline}}
+.lede{margin:22px 0 0;max-width:37em;color:var(--ink-2);font-size:calc(var(--fs) + .5px);line-height:1.85}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:32px}
+.meta span{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;
+  border:1px solid var(--line-2);background:var(--card);color:var(--muted);
+  font-size:12px;letter-spacing:.06em;
+}
+.meta i{width:5px;height:5px;border-radius:50%;background:var(--gold-2);display:inline-block}
+
+/* ---------- layout ---------- */
+.layout{
+  max-width:1120px;margin:0 auto;padding:58px 28px 40px;
+  display:grid;grid-template-columns:minmax(0,1fr) 226px;gap:76px;align-items:start;
+}
+main{max-width:748px;min-width:0}
+
+/* ---------- toc ---------- */
+.toc{position:sticky;top:86px;font-size:13px;line-height:1.55;max-height:calc(100vh - 120px);overflow:auto}
+.toc-title{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-bottom:14px;font-weight:600}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc ol ol{margin-top:2px}
+.toc a{
+  display:block;padding:6px 0 6px 13px;margin-left:-1px;
+  color:var(--muted);text-decoration:none;border-left:1px solid var(--line-2);
+  transition:color .2s ease,border-color .2s ease,background .2s ease;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.toc a:hover{color:var(--ink);border-left-color:var(--gold-2)}
+.toc a.active{color:var(--gold);border-left-color:var(--gold);font-weight:600;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 7%,transparent),transparent)}
+.toc a.active-parent{color:var(--ink-2);border-left-color:var(--gold-2)}
+.toc ol ol a{padding-left:26px;font-size:12.5px;color:color-mix(in srgb,var(--muted) 88%,transparent)}
+.toc ol ol a.active{color:var(--gold)}
+
+/* ---------- sections ---------- */
+.sec{margin:0 0 88px;scroll-margin-top:84px}
+.sec-head{
+  display:flex;gap:15px;align-items:baseline;
+  padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:34px;
+}
+.sec-no{
+  font-family:var(--serif);font-size:12px;letter-spacing:.06em;color:var(--gold);
+  padding-top:7px;flex:none;font-variant-numeric:tabular-nums;
+}
+.sec-head h2{
+  margin:0;font-family:var(--serif);font-weight:700;letter-spacing:.02em;
+  font-size:calc(var(--fs) * 1.52);line-height:1.42;color:var(--ink);
+}
+.sec-sub{margin:7px 0 0;font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;font-weight:500}
+
+/* ---------- role cards ---------- */
+.role{
+  position:relative;overflow:hidden;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:26px 28px 30px;margin-bottom:20px;box-shadow:var(--shadow);
+  scroll-margin-top:84px;
+}
+.role::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rc);opacity:.9}
+.role-head{display:flex;align-items:center;gap:12px}
+.role-badge{
+  width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;
+  font-size:14px;font-weight:700;line-height:1;
+  color:var(--rc);
+  background:color-mix(in srgb, var(--rc) 11%, transparent);
+  border:1px solid color-mix(in srgb, var(--rc) 22%, transparent);
+}
+[data-theme="dark"] .role-badge{
+  background:color-mix(in srgb,var(--rc) 20%,transparent);
+  border-color:color-mix(in srgb,var(--rc) 34%,transparent);
+  color:color-mix(in srgb,var(--rc) 62%,#fff);
+}
+.role-head h3{
+  margin:0;font-family:var(--serif);font-weight:700;font-size:calc(var(--fs) * 1.16);
+  letter-spacing:.03em;color:var(--ink);
+}
+.role-en{margin-left:auto;font-size:10.5px;letter-spacing:.24em;color:var(--muted);font-weight:500}
+
+.block{margin-top:22px}
+.block-label{
+  display:flex;align-items:center;gap:12px;margin-bottom:11px;
+  font-size:11px;letter-spacing:.18em;color:var(--muted);font-weight:600;
+}
+.block-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 11px;border-radius:7px;
+  background:var(--paper-2);border:1px solid var(--line-2);
+  font-size:calc(var(--fs) - 2.5px);line-height:1.75;color:var(--ink-2);
+  white-space:nowrap;transition:.18s ease;
+}
+.chip b{font-weight:600;color:var(--ink)}
+.chip:hover{border-color:var(--gold-2);background:var(--card)}
+.chip .pos{
+  font-size:10.5px;letter-spacing:.04em;color:var(--gold);
+  border-right:1px solid var(--line-2);padding-right:6px;margin-right:-1px;
+}
+.chip .chip-note{font-size:11px;letter-spacing:.02em;color:color-mix(in srgb,var(--gold) 76%,var(--ink));padding-left:7px;border-left:1px solid var(--line-2);line-height:1.4}
+.chips.low .chip{opacity:.72;background:transparent}
+.chips.low .chip:hover{opacity:1}
+
+.chip-group{margin-top:12px}
+.cg-label{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.06em;margin-bottom:8px}
+.cg-label::before{content:"";display:inline-block;width:4px;height:4px;border-radius:1px;background:var(--gold-2);margin-right:7px;vertical-align:middle}
+.pick-prose{margin:0;color:var(--ink-2);font-size:calc(var(--fs) - .5px)}
+
+/* ---------- points ---------- */
+.points{list-style:none;margin:0;padding:0;counter-reset:pt}
+.points > li{position:relative;padding-left:33px;margin-top:15px}
+.points > li:first-child{margin-top:0}
+.points > li::before{
+  counter-increment:pt;content:counter(pt);
+  position:absolute;left:0;top:5px;width:21px;height:21px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid var(--line-2);color:var(--gold);
+  font-family:var(--serif);font-size:11px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;
+  background:var(--paper);
+}
+.pt-body{margin:0;color:var(--ink-2);text-align:justify;text-justify:inter-ideograph;hyphens:none}
+.pt-lead{font-weight:700;color:var(--ink);letter-spacing:.02em}
+
+.subs{list-style:none;margin:9px 0 0;padding:0}
+.subs > li{position:relative;padding-left:24px;margin-top:7px;color:var(--ink-2);text-align:justify}
+.subs > li:first-child{margin-top:0}
+.subs .sn{position:absolute;left:2px;top:0;color:var(--gold);font-size:12px;line-height:1.9}
+.subs b{font-weight:700;color:var(--ink)}
+
+/* ---------- ladder ---------- */
+.ladder{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--line-2);border-radius:12px;overflow:hidden;
+  background:var(--card);margin:6px 0 0;
+}
+.ladder > div{padding:15px 15px 16px;border-left:1px solid var(--line);position:relative}
+.ladder > div:first-child{border-left:0;background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.ladder .o{display:block;font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:7px;font-weight:600}
+.ladder .r{display:block;font-family:var(--serif);font-weight:700;font-size:calc(var(--fs) * 1.02);line-height:1.4}
+.ladder .n{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
+.ladder > div:first-child .n{color:var(--gold);font-weight:600}
+
+.callout{
+  margin:26px 0 0;padding:20px 24px 22px;border-radius:12px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 8%,transparent),transparent);
+  border:1px solid var(--line-2);border-left:3px solid var(--gold-2);
+}
+.callout-title{font-size:10.5px;letter-spacing:.2em;color:var(--gold);font-weight:600;margin-bottom:12px}
+.callout ul{list-style:none;margin:0;padding:0}
+.callout li{position:relative;padding-left:20px;margin-top:9px;color:var(--ink-2)}
+.callout li:first-child{margin-top:0}
+.callout li::before{
+  content:"";position:absolute;left:0;top:calc(.95em - 3px);
+  width:6px;height:6px;border-radius:50%;background:var(--gold-2);
+}
+.callout .arrow{color:var(--gold);padding:0 2px}
+
+/* ---------- brief ---------- */
+.brief{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:24px 26px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.brief::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--gold-2),transparent 70%)}
+.brief-meta{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px;
+  font-size:12px;color:var(--muted);letter-spacing:.05em;
+}
+.brief-meta .tag{
+  padding:3px 9px;border-radius:6px;background:var(--paper-2);border:1px solid var(--line-2);
+  color:var(--ink-2);font-weight:600;letter-spacing:.04em;
+}
+.brief-meta .sep{opacity:.5}
+.bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bp-card{padding:16px 18px 18px;border-radius:11px;border:1px solid var(--line)}
+.bp-card.ban{background:color-mix(in srgb,var(--ban) 5%,transparent);border-color:var(--ban-line)}
+.bp-card.pick{background:color-mix(in srgb,var(--pick) 5%,transparent);border-color:var(--pick-line)}
+.bp-label{
+  display:flex;align-items:center;gap:7px;margin-bottom:11px;
+  font-size:10.5px;letter-spacing:.16em;font-weight:700;
+}
+.bp-label::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.bp-card.ban .bp-label{color:var(--ban)}
+.bp-card.pick .bp-label{color:var(--pick)}
+.bp-card .chip{background:var(--card);border-color:var(--line-2)}
+.bp-card.ban .chip{color:var(--ban);border-color:var(--ban-line);background:var(--ban-bg)}
+.bp-card.pick .chip{color:var(--pick);border-color:var(--pick-line);background:var(--pick-bg)}
+
+/* ---------- team ---------- */
+.team{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:24px 26px 26px;margin-bottom:18px;box-shadow:var(--shadow);
+  scroll-margin-top:84px;
+}
+.team-head{display:flex;align-items:baseline;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.team-head h3{margin:0;font-family:var(--serif);font-weight:700;font-size:calc(var(--fs) * 1.14);letter-spacing:.04em}
+.team-en{margin-left:auto;font-size:10px;letter-spacing:.24em;color:var(--muted);font-weight:500}
+.team .bp-grid{margin-top:18px}
+.reasons{margin-top:20px}
+.reasons-label{font-size:10.5px;letter-spacing:.18em;color:var(--muted);font-weight:600;margin-bottom:10px}
+.reasons.ban .reasons-label{color:var(--ban)}
+.reasons.pick .reasons-label{color:var(--pick)}
+.reasons + .reasons{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line)}
+.reasons ol{list-style:none;margin:0;padding:0;counter-reset:rs}
+.reasons li{
+  position:relative;padding-left:26px;margin-top:7px;
+  font-size:calc(var(--fs) - 1px);line-height:1.82;color:var(--ink-2);
+  text-align:justify;text-justify:inter-ideograph;
+}
+.reasons li::before{
+  counter-increment:rs;content:counter(rs);
+  position:absolute;left:0;top:0;color:var(--gold);font-family:var(--serif);
+  font-size:11px;font-weight:600;line-height:2.05;font-variant-numeric:tabular-nums;
+}
+.r-key{font-weight:700;color:var(--ink)}
+.r-key::after{content:"：";font-weight:400;color:var(--muted)}
+.note{
+  margin:18px 0 0;padding:9px 14px;border-radius:8px;
+  background:var(--paper-2);border:1px dashed var(--line-2);
+  font-size:12.5px;color:var(--muted);letter-spacing:.02em;
+}
+.note b{color:var(--gold);font-weight:700;letter-spacing:.06em}
+
+/* ---------- footer ---------- */
+.page-foot{
+  margin-top:12px;padding:26px 0 0;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;
+  font-size:12px;color:var(--muted);letter-spacing:.04em;
+}
+.page-foot a{color:var(--gold);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--gold) 40%,transparent);padding-bottom:1px}
+.page-foot a:hover{border-bottom-color:var(--gold)}
+
+.toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,10px);
+  background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:9px;
+  font-size:13px;letter-spacing:.03em;opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;z-index:80;
+  box-shadow:0 8px 24px -10px rgba(0,0,0,.5);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.totop{  position:fixed;right:26px;bottom:26px;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line-2);background:var(--card);color:var(--muted);
+  display:grid;place-items:center;cursor:pointer;z-index:50;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transform:translateY(6px);transition:.25s ease;
+}
+.totop.show{opacity:1;pointer-events:auto;transform:none}
+.totop:hover{color:var(--gold);border-color:var(--gold-2)}
+
+.mobile-toc{display:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1040px){
+  .layout{grid-template-columns:1fr;gap:0;padding-top:34px}
+  .toc{display:none}
+  main{max-width:none}
+  .mobile-toc{
+    display:block;margin-bottom:44px;
+    border:1px solid var(--line-2);border-radius:12px;background:var(--card);
+    padding:0 18px;
+  }
+  .mobile-toc summary{
+    cursor:pointer;padding:14px 0;font-size:12.5px;letter-spacing:.1em;color:var(--ink-2);
+    list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;
+  }
+  .mobile-toc summary::-webkit-details-marker{display:none}
+  .mobile-toc summary::after{content:"＋";margin-left:auto;color:var(--gold);font-size:14px}
+  .mobile-toc[open] summary::after{content:"－"}
+  .mobile-toc ol{list-style:none;margin:0;padding:0 0 16px}
+  .mobile-toc a{display:block;padding:7px 0;color:var(--muted);text-decoration:none;font-size:13px;border-top:1px solid var(--line)}
+  .mobile-toc ol ol a{padding-left:16px;font-size:12.5px}
+}
+@media (max-width:720px){
+  body{line-height:1.85}
+  .hero{padding:92px 0 46px}
+  .hero .wrap,.layout{padding-left:20px;padding-right:20px}
+  .bar-inner{padding:0 20px}
+  .tb-title{display:none}
+  .role,.team,.brief{padding:20px 18px 22px}
+  .bp-grid{grid-template-columns:1fr}
+  .ladder{grid-template-columns:1fr 1fr}
+  .ladder > div:nth-child(3){border-left:0;border-top:1px solid var(--line)}
+  .ladder > div:nth-child(4){border-top:1px solid var(--line)}
+  .sec-head{gap:11px;padding-bottom:13px;margin-bottom:26px}
+  .sec{margin-bottom:64px}
+  .points > li{padding-left:29px}
+  .totop{right:16px;bottom:16px;width:38px;height:38px}
+  .callout{padding:17px 18px 19px}
+}
+
+/* ---------- print ---------- */
+@media print{
+  :root{
+    --paper:#fff;--card:#fff;--paper-2:#f6f3ec;--ink:#111;--ink-2:#333;--muted:#666;
+    --line:#d8d8d8;--line-2:#c8c8c8;--gold:#7a5c1c;--gold-2:#a8873f;--gold-bg:#faf5e8;
+    --ban:#8a2b23;--ban-bg:#fcf4f2;--ban-line:#e6cfc9;
+    --pick:#1d5642;--pick-bg:#f3f8f5;--pick-line:#cfe2d6;
+    --shadow:none
+  }
+  html[data-theme="dark"]{
+    --paper:#fff;--card:#fff;--paper-2:#f6f3ec;--ink:#111;--ink-2:#333;--muted:#666;
+    --line:#d8d8d8;--line-2:#c8c8c8;--gold:#7a5c1c;--gold-2:#a8873f;--gold-bg:#faf5e8;
+    --ban:#8a2b23;--ban-bg:#fcf4f2;--ban-line:#e6cfc9;
+    --pick:#1d5642;--pick-bg:#f3f8f5;--pick-line:#cfe2d6;
+    --shadow:none
+  }
+  .topbar,.toc,.totop,.mobile-toc,.tb-actions,.toast{display:none!important}
+  body{background:#fff;font-size:10.5pt;line-height:1.62}
+  .layout{display:block;padding:0;max-width:none}
+  main{max-width:none}
+  .hero{padding:0 0 16px;border-bottom:1px solid #ccc}
+  .hero .wrap{padding:0}
+  .hero::after{display:none}
+  h1{font-size:23pt;line-height:1.3}
+  .lede{font-size:10.5pt;margin-top:10px}
+  .meta{margin-top:12px}
+  .sec{margin-bottom:18px}
+  .sec-head{padding-bottom:9px;margin-bottom:14px}
+  .sec-no{font-size:9pt}
+  .sec-head h2{font-size:15pt}
+  .sec-sub{font-size:7.5pt}
+  .role,.team,.brief{
+    box-shadow:none;border-color:#c9c9c9;
+    break-inside:auto;page-break-inside:auto;
+    padding:14px 16px 16px;margin-bottom:12px;border-radius:8px
+  }
+  .role-head,.team-head,.sec-head,.block-label{break-after:avoid;page-break-after:avoid}
+  .points > li,.reasons li,.subs li,.chips,.callout,.ladder,.note,.bp-card{break-inside:avoid}
+  .block{margin-top:12px}
+  .points > li{margin-top:9px}
+  .chip{font-size:8.5pt;padding:1px 7px;line-height:1.6}
+  .pt-body,.reasons li,.subs li{text-align:left}
+  .totop{display:none!important}
+  a{text-decoration:none;color:#000}
+  @page{margin:13mm 12mm}
+}
+</style>
+</head>
+<body id="top">
+
+<div class="topbar" id="topbar">
+  <div class="progress"><i id="pbar"></i></div>
+  <div class="bar-inner">
+    <span class="tb-title">主队各位置英雄池及全局思路</span>
+    <div class="tb-actions">
+      <button id="fsMinus" title="减小字号" aria-label="减小字号">A−</button>
+      <button id="fsPlus" title="增大字号" aria-label="增大字号">A+</button>
+      <button id="shareBtn" title="分享这个页面" aria-label="分享">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V3"/><path d="m7 8 5-5 5 5"/></svg>
+      </button>
+      <button id="themeBtn" title="切换深色/浅色" aria-label="切换主题">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="kicker">解说杯 · 队内战术手册</div>
+      <h1>主队各位置英雄池<span class="brk"><br></span>及全局思路</h1>
+      <p class="lede">五个位置的选人与对线、转线思路，全队局内分工，以及针对四支队伍的 BAN / PICK 关键英雄。</p>
+      <div class="meta">
+        <span><i></i>5 个位置</span>
+        <span><i></i>4 支对手</span>
+        <span><i></i>约 6 分钟读完</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <main>
+    <details class="mobile-toc">
+      <summary>目录 · 4 个部分</summary>
+      <ol><li><a href="#roles">各位置英雄池和基础思路</a><ol><li><a href="#top">上路</a></li><li><a href="#jgl">打野</a></li><li><a href="#mid">中单</a></li><li><a href="#adc">AD</a></li><li><a href="#sup">辅助</a></li></ol></li><li><a href="#macro">全队局内思路</a></li><li><a href="#brief">面对各队核心 BP 思路</a></li><li><a href="#teams">各队伍核心 BP 关键英雄</a><ol><li><a href="#team-1">兮夜队</a></li><li><a href="#team-2">猪头队</a></li><li><a href="#team-3">腿哥队</a></li><li><a href="#team-4">阿皮</a></li></ol></li></ol>
+    </details>
+    
+    <section class="sec" id="roles">
+      <div class="sec-head">
+        <span class="sec-no">01</span>
+        <div>
+          <h2>各位置英雄池和基础思路</h2>
+          <p class="sec-sub">Roles · Pick · Lane · Rotate</p>
+        </div>
+      </div>
+      
+      <article class="role" id="top" style="--rc:#b45f3f">
+        <header class="role-head">
+          <span class="role-badge">上</span>
+          <h3>上路</h3>
+          <span class="role-en">TOP</span>
+        </header>
+        <div class="block"><div class="block-label">选人</div><div class="chips"><span class="chip"><b>铁男</b><span class="chip-note">OP英雄，非ban既选</span></span><span class="chip"><b>鳄鱼</b></span><span class="chip"><b>剑魔</b></span><span class="chip"><b>狼母</b></span><span class="chip"><b>掘墓</b></span><span class="chip"><b>老黑</b></span><span class="chip"><b>山羊</b></span><span class="chip"><b>兰博</b></span></div><div class="chip-group"><span class="cg-label">摇摆及单带选项</span><div class="chips"><span class="chip"><b>蛮王</b></span><span class="chip"><b>巨魔</b></span><span class="chip"><b>亚恒</b></span><span class="chip"><b>酒桶</b></span></div></div></div><div class="block"><div class="block-label">思路</div><ol class="points"><li><p class="pt-body"><span class="pt-lead">对线宗旨：</span>补好每一个刀，上路不允许想太多被单杀，尤其对位米人和呆呆</p></li><li><p class="pt-body"><span class="pt-lead">前期：</span>三级前确保平线和血量情况，如果打野从下往上刷直接吃河蟹，就慢推保持血量和蓝量，等打野上来帮打野吃河蟹；如果打野从上往下刷就三级四级速推，河道做眼看住河道蟹，需要支援河道蟹随时出发</p></li><li><p class="pt-body"><span class="pt-lead">中期转线：</span></p><ul class="subs"><li><span class="sn">①</span>中一塔还在，随时关注资源点时间，提前两分钟规划好分线和TP，如果有TP可以贪线，如果没TP询问打野是否需要争夺，如果需要争夺就在资源点一分钟的时候迅速洗线回家补给去往中路，跟队伍沟通帮推线或者帮拿资源或者回线</li></ul></li></ol></div>
+      </article>
+      <article class="role" id="jgl" style="--rc:#2f7d5c">
+        <header class="role-head">
+          <span class="role-badge">野</span>
+          <h3>打野</h3>
+          <span class="role-en">JUNGLE</span>
+        </header>
+        <div class="block"><div class="block-label">选人</div><div class="chips"><span class="chip"><b>狗</b></span><span class="chip"><b>莉莉娅</b></span><span class="chip"><b>人马</b></span><span class="chip"><b>武器</b></span><span class="chip"><b>格温</b></span><span class="chip"><b>亚恒</b></span><span class="chip"><b>奇亚娜</b></span><span class="chip"><b>赵信</b></span><span class="chip"><b>杰斯</b></span></div><div class="chip-group"><span class="cg-label">低优先级英雄</span><div class="chips low"><span class="chip"><b>皎月</b></span><span class="chip"><b>盲僧</b></span><span class="chip"><b>破败王</b></span><span class="chip"><b>猴子</b></span><span class="chip"><b>蔚</b></span><span class="chip"><b>梦魇</b></span></div></div></div><div class="block"><div class="block-label">思路</div><ol class="points"><li><p class="pt-body"><span class="pt-lead">第一轮野怪：</span>规划是否抢河蟹</p></li><li><p class="pt-body"><span class="pt-lead">每个资源点：</span>提前两分钟跟需要沟通的线讲需要干什么</p></li><li><p class="pt-body"><span class="pt-lead">转线前：</span></p><ul class="subs"><li><span class="sn">①</span><b>反野：</b>提前告诉中路和边路，让中路推线支援野区，不一定需要杀打野，恶心住对面打野和知道对面打野信息最重要</li><li><span class="sn">②</span><b>抓人：</b>不刻意抓人，不要轻易抓中、上，顺路抓，下路消耗型对线伤害够的话优先考虑抓下，中路路过可以帮忙解线恶心对面中路，中路选强点控英雄可以规划抓中</li></ul></li><li><p class="pt-body"><span class="pt-lead">转线后：</span>以资源团为核心让中单围绕资源团方向接线，下路占中一定要推完线再让辅助帮忙，转线后以资源掠夺为主，其次考虑抓人</p></li></ol></div>
+      </article>
+      <article class="role" id="mid" style="--rc:#3b6ea8">
+        <header class="role-head">
+          <span class="role-badge">中</span>
+          <h3>中单</h3>
+          <span class="role-en">MID</span>
+        </header>
+        <div class="block"><div class="block-label">选人</div><div class="chips"><span class="chip"><b>蚂蚱</b></span><span class="chip"><b>冰女</b></span><span class="chip"><b>安妮</b></span><span class="chip"><b>岩雀</b></span><span class="chip"><b>加里奥</b></span><span class="chip"><b>薇古丝</b></span><span class="chip"><b>梦魇</b></span><span class="chip"><b>皇子</b></span><span class="chip"><b>妮蔻</b></span></div></div><div class="block"><div class="block-label">思路</div><ol class="points"><li><p class="pt-body"><span class="pt-lead">对线思路：</span>排位练好英雄基本功，补刀、技能释放、强开连招、推线习惯、防抓视野，尽量多兰戒+眼泪，以推线不死确保补刀为主，推线就去帮打野刷野、反野或者骚扰对面打野</p></li><li><p class="pt-body"><span class="pt-lead">核心思路：</span>充当队伍副打野，给打野防辅助</p></li><li><p class="pt-body"><span class="pt-lead">转线思路：</span>打野在哪个半区就去哪个半区接线，清完线就往中路靠帮中路推线</p></li></ol></div>
+      </article>
+      <article class="role" id="adc" style="--rc:#a8455f">
+        <header class="role-head">
+          <span class="role-badge">AD</span>
+          <h3>AD</h3>
+          <span class="role-en">BOT</span>
+        </header>
+        <div class="block"><div class="block-label">选人</div><div class="chips"><span class="chip"><b>EZ</b><span class="chip-note">优先级最高</span></span><span class="chip"><b>AP大嘴</b><span class="chip-note">针对兮夜队</span></span><span class="chip"><b>烬</b></span><span class="chip"><b>韦鲁斯</b></span><span class="chip"><b>飞机</b></span><span class="chip"><b>维克托</b></span><span class="chip"><b>辛德拉</b></span><span class="chip"><b>炸弹人</b></span></div><div class="chip-group"><span class="cg-label">低优先级</span><div class="chips low"><span class="chip"><b>老鼠</b></span><span class="chip"><b>寒冰</b></span><span class="chip"><b>小炮</b></span><span class="chip"><b>希维尔</b></span><span class="chip"><b>卢锡安</b></span><span class="chip"><b>女警</b></span></div></div></div><div class="block"><div class="block-label">思路</div><ol class="points"><li><p class="pt-body"><span class="pt-lead">对线期：</span>以确保补刀、压低血量、推线吃塔皮为主，压低血量可以根据打野情况慢推线越塔或者吃塔皮，尽量不要考虑线杀</p></li><li><p class="pt-body"><span class="pt-lead">换线期：</span>先让辅助帮忙在安全的位置推中线，没有视野和信息的情况下只接安全线</p></li><li><p class="pt-body"><span class="pt-lead">打团：</span>从安全的位置去接团战蹭伤害</p></li><li><p class="pt-body"><span class="pt-lead">核心战术地位：</span>只当蹭输出蹭局势的来玩，不当团队绝对大核来玩</p></li></ol></div>
+      </article>
+      <article class="role" id="sup" style="--rc:#7a5ea8">
+        <header class="role-head">
+          <span class="role-badge">辅</span>
+          <h3>辅助</h3>
+          <span class="role-en">SUPPORT</span>
+        </header>
+        <div class="block"><div class="block-label">选人</div><p class="pick-prose">根据队友需要选择英雄</p></div><div class="block"><div class="block-label">思路</div><ol class="points"><li><p class="pt-body"><span class="pt-lead">对线期：</span>听AD的</p></li><li><p class="pt-body"><span class="pt-lead">换线期：</span>先确保AD推线，做AD需要的保护视野，根据打野需要去帮打野</p></li><li><p class="pt-body"><span class="pt-lead">团战：</span></p><ul class="subs"><li><span class="sn">①</span><b>软辅：</b>增幅大哥、保护大哥</li><li><span class="sn">②</span><b>硬辅：</b>听从指挥开团</li></ul></li></ol></div>
+      </article>
+    </section>
+
+    <section class="sec" id="macro">
+      <div class="sec-head">
+        <span class="sec-no">02</span>
+        <div>
+          <h2>全队局内思路</h2>
+          <p class="sec-sub">Team Macro · Priority</p>
+        </div>
+      </div>
+      <div class="ladder"><div><span class="o">01</span><span class="r">打野</span><span class="n">大哥</span></div><div><span class="o">02</span><span class="r">AD</span><span class="n">二哥</span></div><div><span class="o">03</span><span class="r">中单</span><span class="n">打野的辅助</span></div><div><span class="o">04</span><span class="r">上单</span><span class="n">自己玩</span></div></div>
+      <div class="callout">
+        <div class="callout-title">局内原则</div>
+        <ul><li>队伍以保障打野发育和带资源节奏为主</li><li>上中AD共同副C</li><li>不允许让AD当绝对大核</li><li>野怪资源团节奏领先、顺路抓人、团战伤害领先赢团</li></ul>
+      </div>
+    </section>
+
+    <section class="sec" id="brief">
+      <div class="sec-head">
+        <span class="sec-no">03</span>
+        <div>
+          <h2>面对各队核心 BP 思路</h2>
+          <p class="sec-sub">Draft Primer</p>
+        </div>
+      </div>
+      
+      <div class="brief">
+        <div class="brief-meta"><span class="tag">BO1</span><span class="tag">兮夜队</span><span class="tag">红色方先选</span></div>
+        <div class="bp-grid">
+          <div class="bp-card ban"><div class="bp-label">BAN</div><div class="chips"><span class="chip"><b>洛克</b></span><span class="chip"><b>梦魇</b></span><span class="chip"><b>辛德拉</b></span></div></div>
+          <div class="bp-card pick"><div class="bp-label">选人优先级</div><div class="chips"><span class="chip"><b>铁男</b></span><span class="chip"><b>EZ</b></span><span class="chip"><b>岩雀</b></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="teams">
+      <div class="sec-head">
+        <span class="sec-no">04</span>
+        <div>
+          <h2>各队伍核心 BP 关键英雄</h2>
+          <p class="sec-sub">Opponents · Ban &amp; Pick</p>
+        </div>
+      </div>
+      
+      <article class="team" id="team-1">
+        <header class="team-head">
+          <h3>兮夜队</h3>
+          <span class="team-en">XIYE</span>
+        </header>
+        <div class="bp-grid"><div class="bp-card ban"><div class="bp-label">BAN 高优先级</div><div class="chips"><span class="chip"><b>洛克</b></span><span class="chip"><b>塞拉斯</b></span><span class="chip"><b>梦魇</b></span><span class="chip"><b>辛德拉</b></span><span class="chip"><b>瑞兹</b></span></div></div><div class="bp-card pick"><div class="bp-label">PICK 高优先级</div><div class="chips"><span class="chip"><b>EZ</b></span><span class="chip"><b>铁男</b></span><span class="chip"><span class="pos">下路</span><b>AP大嘴</b></span><span class="chip"><span class="pos">中路</span><b>梦魇</b></span></div></div></div>
+        <div class="reasons ban"><div class="reasons-label">BAN 理由</div><ol><li><span class="r-key">洛克</span>穿线</li><li><span class="r-key">塞拉斯</span>中、辅英雄池多为强控大招，打野英雄池大招对塞拉斯效果较好</li><li><span class="r-key">梦魇</span>转线对面中野抓边问题</li><li><span class="r-key">辛德拉</span>穿线</li><li><span class="r-key">瑞兹</span>前期抓不死，中期能抓能带，后期伤害高，前职业中路瑞兹降维打击</li></ol></div>
+        <div class="reasons pick"><div class="reasons-label">PICK 理由</div><ol><li><span class="r-key">EZ、AP大嘴</span>下路能用且强度高、好出伤，同时也能消耗对面双C的英雄池</li><li><span class="r-key">铁男</span>不让对面下等马换我们上等马</li><li><span class="r-key">中路梦魇</span>破对面体系，消耗对面英雄，自己拿到中路刷线快，抓边快，越塔方便</li></ol></div>
+        <p class="note"><b>PS</b>　吸血鬼垃圾英雄。</p>
+      </article>
+      <article class="team" id="team-2">
+        <header class="team-head">
+          <h3>猪头队</h3>
+          <span class="team-en">ZHUTOU</span>
+        </header>
+        <div class="bp-grid"><div class="bp-card ban"><div class="bp-label">BAN 高优先级</div><div class="chips"><span class="chip"><b>洛克</b></span><span class="chip"><b>塞拉斯</b></span><span class="chip"><b>梦魇</b></span><span class="chip"><b>辛德拉</b></span><span class="chip"><b>瑞兹</b></span><span class="chip"><b>铁男</b></span><span class="chip"><b>蔚</b></span></div></div><div class="bp-card pick"><div class="bp-label">PICK 高优先级</div><div class="chips"><span class="chip"><b>EZ</b></span><span class="chip"><b>铁男</b></span><span class="chip"><span class="pos">中路</span><b>梦魇</b></span><span class="chip"><span class="pos">中路</span><b>皇子</b></span></div></div></div>
+        <div class="reasons ban"><div class="reasons-label">BAN 理由</div><ol><li><span class="r-key">洛克</span>穿线</li><li><span class="r-key">塞拉斯</span>中、辅英雄池多为强控大招，打野英雄池大招对塞拉斯效果较好</li><li><span class="r-key">梦魇</span>转线对面中野抓边问题</li><li><span class="r-key">辛德拉</span>穿线</li><li><span class="r-key">瑞兹</span>前期抓不死，中期能抓能带，后期伤害高，前职业中路瑞兹降维打击</li><li><span class="r-key">铁男</span>不让对面下等马换我们上等马</li><li><span class="r-key">蔚</span>尊重绝活</li></ol></div>
+        <div class="reasons pick"><div class="reasons-label">PICK 理由</div><ol><li><span class="r-key">EZ</span>下路能用且强度高、好出伤，同时也能消耗对面双C的英雄池</li><li><span class="r-key">铁男</span>不让对面下等马换我们上等马</li><li><span class="r-key">中路梦魇</span>破对面体系，消耗对面英雄，自己拿到中路刷线快，抓边快，越塔方便</li><li><span class="r-key">中路皇子</span>消耗对面英雄，自己拿到中路刷线快，抓边快，越塔方便</li></ol></div>
+        
+      </article>
+      <article class="team" id="team-3">
+        <header class="team-head">
+          <h3>腿哥队</h3>
+          <span class="team-en">TUIGE</span>
+        </header>
+        <div class="bp-grid"><div class="bp-card ban"><div class="bp-label">BAN 高优先级</div><div class="chips"><span class="chip"><b>冰女</b></span><span class="chip"><b>梦魇</b></span><span class="chip"><b>瑞兹</b></span><span class="chip"><b>铁男</b></span><span class="chip"><b>蔚</b></span></div></div><div class="bp-card pick"><div class="bp-label">PICK 高优先级</div><div class="chips"><span class="chip"><b>莉莉娅</b></span><span class="chip"><b>冰女</b></span><span class="chip"><b>铁男</b></span><span class="chip"><b>EZ</b></span><span class="chip"><b>萨勒芬妮</b></span><span class="chip"><span class="pos">上单</span><b>巨魔</b></span></div></div></div>
+        <div class="reasons ban"><div class="reasons-label">BAN 理由</div><ol><li><span class="r-key">冰女</span>尊重绝活，不要让自己队伍不舒服</li><li><span class="r-key">梦魇</span>不要让自己队伍不舒服</li><li><span class="r-key">瑞兹</span>前期抓不死，中期能抓能带，后期伤害高，前职业中路瑞兹降维打击</li><li><span class="r-key">铁男</span>不让对面中等马换我们上等马</li><li><span class="r-key">蔚</span>尊重绝活</li></ol></div>
+        <div class="reasons pick"><div class="reasons-label">PICK 理由</div><ol><li><span class="r-key">莉莉娅</span>刷爆，还能抢绝活</li><li><span class="r-key">冰女</span>抢英雄还能无限帮助队伍，让打野舒服</li><li><span class="r-key">铁男</span>不让对面中等马换我们上等马</li><li><span class="r-key">EZ、萨勒芬妮</span>对线强度高、消耗能力强，好吃塔皮，好让队友越塔</li><li><span class="r-key">上单巨魔</span>上野双坦克用</li></ol></div>
+        
+      </article>
+      <article class="team" id="team-4">
+        <header class="team-head">
+          <h3>阿皮</h3>
+          <span class="team-en">API</span>
+        </header>
+        <div class="bp-grid"><div class="bp-card ban"><div class="bp-label">BAN 高优先级</div><div class="chips"><span class="chip"><b>永恩</b></span><span class="chip"><b>洛克</b></span><span class="chip"><b>铁男</b></span><span class="chip"><b>梦魇</b></span></div></div><div class="bp-card pick"><div class="bp-label">PICK 高优先级</div><div class="chips"><span class="chip"><b>铁男</b></span><span class="chip"><b>亚恒</b></span><span class="chip"><b>狼母</b></span><span class="chip"><b>巨魔</b></span></div></div></div>
+        <div class="reasons ban"><div class="reasons-label">BAN 理由</div><ol><li><span class="r-key">永恩、洛克</span>穿线</li><li><span class="r-key">铁男</span>不让对面下等马换我们上等马</li><li><span class="r-key">梦魇</span>不要让队伍转线打团不舒服</li></ol></div>
+        <div class="reasons pick"><div class="reasons-label">PICK 理由</div><ol><li><span class="r-key">铁男</span>不让对面下等马换我们上等马</li><li><span class="r-key">亚恒、狼母</span>英雄强度高，拿来打野，不让对面中路用</li><li><span class="r-key">上单巨魔</span>康特对面塞恩双坦克</li></ol></div>
+        
+      </article>
+    </section>
+
+    <footer class="page-foot">
+      <span>队内资料 · 仅供赛前参考</span>
+      <a href="#top">回到顶部 ↑</a>
+    </footer>
+  </main>
+
+  <nav class="toc" aria-label="目录">
+    <div class="toc-title">目录</div>
+    <ol><li><a href="#roles">各位置英雄池和基础思路</a><ol><li><a href="#top">上路</a></li><li><a href="#jgl">打野</a></li><li><a href="#mid">中单</a></li><li><a href="#adc">AD</a></li><li><a href="#sup">辅助</a></li></ol></li><li><a href="#macro">全队局内思路</a></li><li><a href="#brief">面对各队核心 BP 思路</a></li><li><a href="#teams">各队伍核心 BP 关键英雄</a><ol><li><a href="#team-1">兮夜队</a></li><li><a href="#team-2">猪头队</a></li><li><a href="#team-3">腿哥队</a></li><li><a href="#team-4">阿皮</a></li></ol></li></ol>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">链接已复制</div>
+<button class="totop" id="totop" title="回到顶部" aria-label="回到顶部">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function(){
+  var root = document.documentElement;
+
+  /* theme */
+  var saved = null;
+  try { saved = localStorage.getItem('jb-theme'); } catch(e){}
+  var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = saved || (sysDark ? 'dark' : 'light');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', root.dataset.theme === 'dark' ? '#0f1114' : '#f6f3ec');
+
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('jb-theme', root.dataset.theme); } catch(e){}
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', root.dataset.theme === 'dark' ? '#0f1114' : '#f6f3ec');
+  });
+
+  /* font size */
+  var sizes = [15.5, 17, 18.5, 20, 21.5];
+  var si = 1;
+  try { var v = parseInt(localStorage.getItem('jb-fs'), 10); if (!isNaN(v) && v >= 0 && v < sizes.length) si = v; } catch(e){}
+  function applyFs(){
+    root.style.setProperty('--fs', sizes[si] + 'px');
+    try { localStorage.setItem('jb-fs', si); } catch(e){}
+  }
+  applyFs();
+  document.getElementById('fsMinus').addEventListener('click', function(){ if (si > 0){ si--; applyFs(); } });
+  document.getElementById('fsPlus').addEventListener('click', function(){ if (si < sizes.length - 1){ si++; applyFs(); } });
+
+  /* progress + topbar + totop */
+  var doc = document.documentElement;
+  var topbar = document.getElementById('topbar');
+  var pbar = document.getElementById('pbar');
+  var totop = document.getElementById('totop');
+
+  function onScroll(){
+    var st = window.pageYOffset || doc.scrollTop;
+    var h = doc.scrollHeight - window.innerHeight;
+    pbar.style.width = Math.min(100, Math.max(0, (st / (h || 1)) * 100)) + '%';
+    topbar.classList.toggle('scrolled', st > 40);
+    totop.classList.toggle('show', st > 700);
+    spy(st);
+  }
+
+  /* scrollspy */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var targets = links.map(function(a){
+    var id = a.getAttribute('href');
+    return id && id.charAt(0) === '#' ? document.querySelector(id) : null;
+  });
+  var current = -1;
+  function spy(st){
+    var y = st + 130;
+    var idx = -1;
+    for (var i = 0; i < targets.length; i++){
+      var el = targets[i];
+      if (el && el.getBoundingClientRect().top + st <= y) idx = i;
+    }
+    if (idx < 0 && st > 120) idx = 0;
+    if (idx !== current){
+      current = idx;
+      for (var j = 0; j < links.length; j++){ links[j].classList.remove('active','active-parent'); }
+      if (idx >= 0){
+        links[idx].classList.add('active');
+        var parentLi = links[idx].closest('ol') && links[idx].closest('ol').closest('li');
+        if (parentLi){ var pa = parentLi.querySelector(':scope > a'); if (pa) pa.classList.add('active-parent'); }
+      }
+    }
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(function(){ onScroll(); ticking = false; }); }
+  }, {passive:true});
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  totop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  /* share */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1900);
+  }
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    toast(ok ? '链接已复制，发给队友吧' : '请手动复制地址栏链接');
+  }
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    var url = location.href;
+    if (location.protocol === 'file:'){ toast('这是本地文件，先部署后才能分享链接'); return; }
+    var mobile = /Mobi|Android|iPhone|iPad|iPod|MicroMessenger/i.test(navigator.userAgent);
+    if (mobile && navigator.share){
+      navigator.share({ title: document.title, text: '解说杯 · 主队战术手册', url: url })
+        .catch(function(){ legacyCopy(url); });
+      return;
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(url).then(function(){ toast('链接已复制，发给队友吧'); }, function(){ legacyCopy(url); });
+    } else {
+      legacyCopy(url);
+    }
+  });
+})();
+</script>
+</body>
+</html>
